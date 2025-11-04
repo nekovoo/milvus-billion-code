@@ -1,0 +1,6 @@
+from pymilvus import connections, utility
+
+connections.connect(uri="http://localhost:19530")
+print("Connected to Milvus!")
+
+print("当前集合：", utility.list_collections())
