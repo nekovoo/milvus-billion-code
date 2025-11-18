@@ -1,4 +1,36 @@
-*.csv
-__pycache__/
+Python 虚拟环境
+
+.venv/
+
+Python 缓存
+
+pycache/
 *.pyc
+*.pyo
+*.pyd
+
+操作系统特定文件
+
 .DS_Store
+
+你的特定要求：tmp 目录
+
+tmp/
+
+你的特定要求：CSV 数据文件
+
+*.csv
+
+我们生成的 Parquet 缓存文件
+
+*.parquet
+
+Docker 持久化数据卷
+
+milvus-data/
+etcd-data/
+minio-data/
+
+环境变量文件 (如果以后有的话)
+
+.env
