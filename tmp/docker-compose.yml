@@ -1,0 +1,62 @@
+services:
+  etcd:
+    image: gcr.io/etcd-development/etcd:v3.5.12
+    command: >
+      etcd
+      --name=etcd
+      --data-dir=/etcd-data
+      --advertise-client-urls=http://0.0.0.0:2379
+      --listen-client-urls=http://0.0.0.0:2379
+      --listen-peer-urls=http://0.0.0.0:2380
+      --initial-advertise-peer-urls=http://0.0.0.0:2380
+      --initial-cluster=etcd=http://0.0.0.0:2380
+      --initial-cluster-state=new
+    environment:
+      - ETCDCTL_API=3                # 让健康检查用 v3
+    volumes:
+      - etcd-data:/etcd-data
+    ports:
+      - "2379:2379"
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - minio-data:/data
+    restart: unless-stopped
+
+  milvus:
+    image: milvusdb/milvus:v2.4.7
+    depends_on:
+      etcd:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      ETCD_ENDPOINTS: etcd:2379
+      MINIO_ADDRESS: minio:9000
+    command: ["milvus", "run", "standalone"]
+    ports:
+      - "19530:19530"
+    restart: unless-stopped
+
+volumes:
+  etcd-data:
+  minio-data:
